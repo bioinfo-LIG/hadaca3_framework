@@ -32,3 +32,4 @@ log.txt
 .Rproj.user
 *.Rproj
 *.pdf
+.DS_Store

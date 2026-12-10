@@ -1,0 +1,42 @@
+# Conda environment of the HADACA3 framework.
+#   conda env create -f environment.yml
+#   conda activate hadaca3framework_env
+#
+# Pinned versions: those of the uniPort run of the article (environment used for the Python early integration).
+# The result of uniPort depends on the software versions (KNOWN_ISSUES.md). TO COMPLETE: the versions of the other
+# packages used for the benchmark run (R, Bioconductor packages, nextflow), e.g. from `conda env export` of the
+# environment of the benchmark.
+name: hadaca3framework_env
+channels:
+  - conda-forge
+  - bioconda
+  - r
+dependencies:
+  # workflow
+  - nextflow=24.10.5
+  - snakemake                       # TO PIN (only needed for the comparison with nextflow)
+  # Python (early integration blocks): versions of the uniPort run of the article
+  - python=3.11
+  - numpy=1.26.4
+  - pandas=2.3.3
+  - scanpy=1.11.5
+  - anndata=0.12.19
+  - h5py=3.16.0
+  - pytorch=2.14.1                  # CPU build
+  - pip
+  - pip:
+      - uniport==1.3
+      - mofapy2                     # TO PIN
+  # R and Bioconductor: TO PIN with the versions of the benchmark run
+  - r-base
+  - r-seurat
+  - r-mixkernel
+  - r-caret                         # needed by RLR_poisson.R (not declared before)
+  - bioconductor-mixomics
+  - bioconductor-mofa2
+  - bioconductor-omicade4
+  - bioconductor-epidish
+  - bioconductor-toast
+  - bioconductor-rhdf5
+# R packages installed from CRAN or GitHub (FARDEEP, presto, BayesPrism, InstaPrism, MuSiC): keep the commands of the
+# current README, with the version or commit used.
