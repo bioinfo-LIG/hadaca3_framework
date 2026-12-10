@@ -20,7 +20,10 @@ pre-processing, feature selection, deconvolution and integration methods.
 
 ## Article
 
-> [Authors]. On the Promises and Limits of Multimodal Integration for Deconvolution: The HADACA3 Benchmark.
+> [Hugo Barbot, Elise Amblard, Nicolas Homberg, Lucie Lamothe, Morgane Térézol, Hadaca Consortium, Mira Ayadi, Aurélia Baurès, Lucile Armenoult, Yasmina Kermezli, Audrey Cassard, Jérome Cros, Carl Herrmann, Sebastien Dejean, Lionel Spinelli, David Causeur, Florent Chuffart, Anaïs Baudot, Yuna Blum, Magali Richard]. 
+
+> On the Promises and Limits of Multimodal Integration for Deconvolution: The HADACA3 Benchmark.
+
 > [ArXiv](https://doi.org/10.48550/arXiv.2606.05980)
 
 
@@ -28,6 +31,6 @@ pre-processing, feature selection, deconvolution and integration methods.
 
 | what | where |
 |---|---|
-| input datasets, groundtruth and references (`.h5`) | Zenodo: [DOI to add] |
-| processed results, source data for figure scripts of the article (`.csv`) | Zenodo record [19677979](10.5281/zenodo.19677978.) |
+| input datasets, groundtruth and references (`.h5`) | Zenodo record [10.5281](10.5281/zenodo.19677978.) |
+| processed results, source data for figure scripts of the article (`.csv`) | Zenodo record [10.5281](10.5281/zenodo.19677978.) |
 | raw results of the benchmark (all pipelines, all metrics) | available upon request |

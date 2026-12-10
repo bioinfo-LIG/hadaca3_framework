@@ -17,38 +17,48 @@ To reproduce the article instead, see [paper/README.md](paper/README.md).
 
 2. **Create the environment.**
 
-   ```bash
-conda create -y -n hadaca3framework_env
-conda activate hadaca3framework_env
+- OPTION 1
 
-conda install -y -c bioconda -c conda-forge -c r \
-    snakemake python r-base r-rmarkdown r-nnls r-seurat \
-    bioconductor-rhdf5 bioconductor-mixOmics bioconductor-edgeR \
-    r-quadprog r-coda.base r-dt bioconductor-toast \
-    psutil nextflow=24.10.5 r-lubridate r-remotes r-markdown \
-    bioconductor-OmnipathR r-EPIC r-furrr \
-    bioconda::r-mixkernel bioconda::bioconductor-mofa2 \
-    bioconductor-omicade4 bioconda::mofapy2 \
-    r-caret r-factominer scanpy=1.11 numpy=1.26.4 
-    # bioconda::bioconductor-qsmooth r-tidyverse 
+   ```sh
+   conda env create -f environment.yml
+   conda activate hadaca3framework_env
+   ```
 
+   Then install the R packages that are not on conda (commands in [environment.yml](environment.yml)).
 
-pip install uniport
-Rscript -e 'install.packages("FARDEEP", repos = "http://cran.us.r-project.org", dependencies = TRUE, INSTALL_opts = "--no-lock")'
-Rscript -e 'remotes::install_github("immunogenomics/presto")'
-Rscript -e 'remotes::install_github("Danko-Lab/BayesPrism/BayesPrism")'
-Rscript -e 'remotes::install_github("humengying0907/InstaPrism")'
-Rscript -e 'remotes::install_github("xuranw/MuSiC", dependencies = TRUE,INSTALL_opts = "--no-lock")'
+- OPTION 2
 
-# Rscript -e 'remotes::install_github("manqicai/EMixed")'
-```
+   ```sh
+   conda create -y -n hadaca3framework_env
+   conda activate hadaca3framework_env
 
-3. **Download the datasets** from Zenodo [https://zenodo.org/records/24986319] and put the `.h5` files in `data/`:
+   conda install -y -c bioconda -c conda-forge -c r \
+       snakemake python r-base r-rmarkdown r-nnls r-seurat \
+       bioconductor-rhdf5 bioconductor-mixOmics bioconductor-edgeR \
+       r-quadprog r-coda.base r-dt bioconductor-toast \
+       psutil nextflow=24.10.5 r-lubridate r-remotes r-markdown \
+       bioconductor-OmnipathR r-EPIC r-furrr \
+       bioconda::r-mixkernel bioconda::bioconductor-mofa2 \
+       bioconductor-omicade4 bioconda::mofapy2 \
+       r-caret r-factominer scanpy=1.11 numpy=1.26.4
+       # bioconda::bioconductor-qsmooth r-tidyverse
+
+   pip install uniport
+   Rscript -e 'install.packages("FARDEEP", repos = "http://cran.us.r-project.org", dependencies = TRUE, INSTALL_opts = "--no-lock")'
+   Rscript -e 'remotes::install_github("immunogenomics/presto")'
+   Rscript -e 'remotes::install_github("Danko-Lab/BayesPrism/BayesPrism")'
+   Rscript -e 'remotes::install_github("humengying0907/InstaPrism")'
+   Rscript -e 'remotes::install_github("xuranw/MuSiC", dependencies = TRUE,INSTALL_opts = "--no-lock")'
+
+   # Rscript -e 'remotes::install_github("manqicai/EMixed")'
+   ```
+
+3. **Download the datasets** from Zenodo [https://doi.org/10.5281/zenodo.19677978] and put the `.h5` files in `data/`:
    - `ref.h5`;
    - `mixes{1,2}_<dataset>_pdac.h5`;
    - `groundtruth{1,2}_<dataset>_pdac.h5`.
 
-```bash
+```sh
 mkdir -p ~/projects/hadaca3_framework/data
 cd ~/projects/hadaca3_framework/data
 

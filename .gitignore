@@ -33,3 +33,10 @@ log.txt
 *.Rproj
 *.pdf
 .DS_Store
+
+# results of the article downloaded from Zenodo (see paper/README.md)
+paper/3_figures_code/00_results/
+# outputs of the figure scripts
+paper/3_figures_code/scripts/output/
+# outputs of the re-run of the generalist pipelines
+paper/2_scripts_generalist_pipelines/results/

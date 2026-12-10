@@ -12,7 +12,6 @@ each of them has a note at its top.
 | `function_blocks/feature_selection/sc_cluster.R` | The cell-type identities set by `preprocessing/sc_cluster.R` are lost when the Seurat object is written to and read from the `.h5` file. `FindAllMarkers` therefore separates the scRNA-seq samples, not the cell types, and markers shared by several identities are duplicated. Fix: set `Idents(...)` to the cell types before `FindAllMarkers`, and apply `unique()` to the markers. | left out |
 | `function_blocks/feature_selection/TOAST_nbfs.R` (`Toastnbfs`) | `nmarker` is set to the number of probes of the reference: the block keeps every probe and only reorders them, i.e. it is `fsID`. | left out |
 | `function_blocks/deconvolution/nnls_largeref.R` (`nnlslargeref`) | The cell type to leave out is chosen from the mean of the estimated proportions, which equals 1 / (k − 1) for every candidate: the first cell type of the reference (endothelial cells) is always left out. | left out |
-| `function_blocks/early_integration/OT.py` (`OT`) | uniPort runs in mode `'v'` and the block returns `adata.X`, the normalised RNA data: the latent space is never read, the DNAm does not enter the prediction (the 15 DNAm configurations of a pipeline have the same score), and mode `'v'` has no optimal transport term. | **deprecated**, replaced by `uniport.py` (block `uniPort`) |
 
 ## Blocks used in the article, with a known defect
 

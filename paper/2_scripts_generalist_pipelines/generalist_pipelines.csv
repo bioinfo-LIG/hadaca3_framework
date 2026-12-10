@@ -1,0 +1,8 @@
+"method","integration","RNA_preprocessing","RNA_feature_selection","scRNA_preprocessing","scRNA_feature_selection","DNAm_preprocessing","DNAm_feature_selection","deconvolution","RNA_deconvolution","DNAm_deconvolution"
+"onlyDNAm","OnlyMet",,,,,"ppID","maxdiscriminant",,,"RLRpoisson"
+"onlyRNA","OnlyRna","ppID","Toastbulknbfs","LogNorm","Toastbulknbfs",,,,"RLRpoisson",
+"Concat","concatnoscale","Scale","Toastbulknbfs","LogNorm","Toastbulknbfs","ppID","maxdiscriminant","RLRpoisson",,
+"ConcatStd","concatscale","Scale","Toastbulknbfs","LogNorm","Toastbulknbfs","ppID","Toastpercent","RLRnnls",,
+"Mean","limean","ppID","Toastvst","LogNorm","Toastbulknbfs","ppID","mostmethylated",,"epic","RLR"
+"wMean","limeanRMSE","ppID","Toastvst","LogNorm","Toastbulknbfs","ppID","maxdiscriminant",,"epic","RLRpoisson"
+"PriorMean","TunedJ","LogNorm","fsID","LogNorm","Toastbulknbfs","ppID","maxdiscriminant",,"RLRpoisson","RLRpoisson"
