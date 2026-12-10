@@ -1,5 +1,5 @@
-# Re-run the generalist pipelines of the article (generalist_pipelines.csv) with the function blocks of the framework,
-# on the mixes 1 (benchmark) and 2 (unseen mixtures) of the 9 datasets, and score them against the matching ground truth.
+# Run the generalist pipelines of the article (generalist_pipelines.csv) with the function blocks of the framework, on
+# your own mixtures or on the datasets of the benchmark, and score the predictions when a ground truth is given.
 #
 # Every step reproduces a wrapper of the framework (../../wrapper/) and calls the function blocks (../../function_blocks/)
 # unchanged:
@@ -14,12 +14,19 @@
 # As in the Nextflow workflow (00_run_pipeline.nf), every intermediate result is written to an h5 file and read back;
 # the intermediate files only depend on the blocks used, and are shared between the pipelines (results/cache/).
 #
-# Needs: the conda environment of the framework (../../FRAMEWORK.md) and the datasets (.h5) in ../../data/.
-# Run from this folder:
-#   Rscript run_generalist_pipelines.R                       # the 7 pipelines
-#   ONLY=onlyDNAm,PriorMean Rscript run_generalist_pipelines.R # some of them (names of the column "method")
-#   DATA_DIR=/path/to/data CORES=8 Rscript run_generalist_pipelines.R
-# Output: results/<method>/ (predictions, scores.csv), results/scores_all.csv; if the tables of the article are in
+# Run from this folder (see README.md). Inputs, given as environment variables:
+#   REF            reference (default: ../../data/ref.h5)
+#   your mixtures: MIX_RNA and MIX_MET (csv: features in rows, samples in columns, first column = feature names), or
+#                  MIX (h5 file in the format of the framework); GROUNDTRUTH (optional: csv with cell types in rows,
+#                  samples in columns, or h5 file of the framework); NAME (name of the outputs, default my_dataset)
+#   or datasets of the benchmark: DATASETS (e.g. invitro, or all) and MIXES (1, 2 or 1,2; default 1,2), read in DATA_DIR
+#                  (default ../../data/)
+#   ONLY           pipelines to run (column "method" of generalist_pipelines.csv; default: the 7 pipelines)
+#   CORES          number of cores (default 4)
+#   ONLY=PriorMean MIX_RNA=my_rna.csv MIX_MET=my_met.csv Rscript run_generalist_pipelines.R
+#   ONLY=PriorMean DATASETS=invitro MIXES=1 Rscript run_generalist_pipelines.R
+# Output: results/<method>/ (predicted proportions in csv and h5, scores.csv or scores_<NAME>.csv when a ground truth
+# is given), results/scores_all.csv or scores_all_<NAME>.csv; for the datasets of the benchmark, if the tables of the article are in
 # ../3_figures_code/00_results/, results/comparison_with_article.csv compares the scores with them.
 
 Sys.setenv(LANGUAGE = "en") # with a translated R, a warning of the methods package fails in sprintf() and stops the run
@@ -33,20 +40,75 @@ framework_dir = "../.."
 data_dir = Sys.getenv("DATA_DIR", file.path(framework_dir, "data"))
 results_dir = "results"
 mc_cores = as.integer(Sys.getenv("CORES", "4"))
-cache_dir = file.path(results_dir, "cache")
-dir.create(cache_dir, recursive = TRUE, showWarnings = FALSE)
 
 utils_script = file.path(framework_dir, "utils/data_processing.R")
 source(utils_script)
 source(file.path(framework_dir, "function_blocks/global_cleaning/clean_matrix.R"))
-reference_file = file.path(data_dir, "ref.h5")
+reference_file = Sys.getenv("REF", file.path(data_dir, "ref.h5"))
+if (!file.exists(reference_file)) stop("file not found: ", reference_file)
 
-# datasets: file name of the mixes and ground truth -> name in the article
+# datasets of the benchmark: file name of the mixes and ground truth -> name in the article
 datasets = c(invitro = "VITR", insilicopseudobulk = "SBN5", insilicodirichletNoDep = "SDN5",
              insilicodirichletNoDep4CTsource = "SDN4", insilicodirichletNoDep6CTsource = "SDN6",
              insilicodirichletEMFA = "SDE5", insilicodirichletEMFAImmuneLowProp = "SDEL",
              insilicodirichletCopule = "SDC5", invivo = "VIVO")
-mix_ids = c(1, 2)
+
+# ---- inputs: one row per mixture file (id: name of the intermediate files; label: name of the outputs) ------------
+read_matrix_csv = function(f) as.matrix(read.csv(f, row.names = 1, check.names = FALSE))
+getenv_na = function(v) { x = Sys.getenv(v); if (x == "") NA_character_ else x }
+write_new = function(f, write_fun, x) { if (file.exists(f)) file.remove(f); write_fun(f, x); f }
+user_mode = !is.na(getenv_na("MIX")) || !is.na(getenv_na("MIX_RNA"))
+if (user_mode) {
+  name = Sys.getenv("NAME", "my_dataset")
+  input_dir = file.path(results_dir, "inputs")
+  dir.create(input_dir, recursive = TRUE, showWarnings = FALSE)
+  mix = if (!is.na(getenv_na("MIX"))) read_mix_hdf5(getenv_na("MIX")) else {
+    if (is.na(getenv_na("MIX_MET"))) stop("MIX_RNA needs MIX_MET: the pipelines read both omics")
+    list(mix_rna = read_matrix_csv(getenv_na("MIX_RNA")), mix_met = read_matrix_csv(getenv_na("MIX_MET")))
+  }
+  # the blocks select features on the reference and take them in the mixture: the mixture and the reference are
+  # restricted to their common genes and CpG sites (nothing changes when they have the same features)
+  ref = read_all_ref_hdf5(reference_file)
+  rna = intersect(rownames(ref$ref_bulkRNA), rownames(mix$mix_rna))
+  met = intersect(rownames(ref$ref_met), rownames(mix$mix_met))
+  cat(sprintf("Common features with the reference: %d of %d genes (mixture: %d), %d of %d CpG sites (mixture: %d)\n",
+              length(rna), nrow(ref$ref_bulkRNA), nrow(mix$mix_rna), length(met), nrow(ref$ref_met), nrow(mix$mix_met)))
+  if (length(rna) == 0 || length(met) == 0) stop("no common feature with the reference: check the gene names and CpG identifiers")
+  if (length(rna) < nrow(ref$ref_bulkRNA) || length(met) < nrow(ref$ref_met)) {
+    ref$ref_bulkRNA = ref$ref_bulkRNA[rna, , drop = FALSE]
+    ref$ref_met = ref$ref_met[met, , drop = FALSE]
+    reference_file = write_new(file.path(input_dir, paste0(name, "-ref.h5")), write_all_ref_hdf5, ref)
+  }
+  rm(ref)
+  mix_file = write_new(file.path(input_dir, paste0(name, "-mix.h5")), write_mix_hdf5,
+                       list(mix_rna = mix$mix_rna[rna, , drop = FALSE], mix_met = mix$mix_met[met, , drop = FALSE]))
+  gt_file = getenv_na("GROUNDTRUTH")
+  if (!is.na(gt_file) && grepl("\\.csv$", gt_file))
+    gt_file = write_new(file.path(input_dir, paste0(name, "-groundtruth.h5")), write_global_hdf5, list(groundtruth = read_matrix_csv(gt_file)))
+  # the intermediate files are named after the mixtures: a new name for each run on user data, so that a former
+  # run with the same NAME is never reused
+  scores_tag = paste0("_", name) # results/<method>/scores_<NAME>.csv
+  runs = data.frame(id = paste0(name, "-", format(Sys.time(), "%Y%m%d%H%M%S")), label = name, mix_file = mix_file,
+                    gt_file = gt_file, dataset = name, mix = NA, stringsAsFactors = FALSE)
+} else {
+  scores_tag = "" # results/<method>/scores.csv
+  ds = Sys.getenv("DATASETS", "all")
+  ds = if (ds == "all") names(datasets) else strsplit(ds, ",")[[1]]
+  if (!all(ds %in% names(datasets))) stop("unknown dataset; the datasets are: ", paste(names(datasets), collapse = ", "))
+  mixes = as.integer(strsplit(Sys.getenv("MIXES", "1,2"), ",")[[1]])
+  runs = expand.grid(ds = ds, mix = mixes, stringsAsFactors = FALSE)
+  runs = data.frame(id = paste0(runs$ds, runs$mix), label = paste0(runs$ds, runs$mix),
+                    mix_file = file.path(data_dir, sprintf("mixes%d_%s_pdac.h5", runs$mix, runs$ds)),
+                    gt_file = file.path(data_dir, sprintf("groundtruth%d_%s_pdac.h5", runs$mix, runs$ds)),
+                    dataset = unname(datasets[runs$ds]), mix = runs$mix, stringsAsFactors = FALSE)
+}
+missing = c(runs$mix_file, na.omit(runs$gt_file))[!file.exists(c(runs$mix_file, na.omit(runs$gt_file)))]
+if (length(missing)) stop("file not found: ", paste(missing, collapse = ", "))
+
+# intermediate files, shared between the pipelines; one folder per reference (the files of the reference side are
+# named after the blocks only)
+cache_dir = file.path(results_dir, "cache", substr(unname(tools::md5sum(reference_file)), 1, 8))
+dir.create(cache_dir, recursive = TRUE, showWarnings = FALSE)
 
 # block names of the framework -> files of the function blocks (function_metadata_and_selection/*/*.yml)
 block_file = list(
@@ -155,9 +217,7 @@ run_de_unit = function(de, unit, path_og) {
   if (length(pred) == 0) stop("prediction is empty: ", de)
   pred
 }
-score_prediction = function(pred, prediction_file, groundtruth_file) {
-  if (file.exists(prediction_file)) file.remove(prediction_file)
-  write_global_hdf5(prediction_file, list(pred = pred))
+score_prediction = function(prediction_file, groundtruth_file) {
   score_file = sub("\\.h5$", "_score.h5", prediction_file)
   if (file.exists(score_file)) file.remove(score_file)
   env = new.env(parent = globalenv())
@@ -183,11 +243,9 @@ run_pipeline = function(p) {
   rna_ref = if (!is.null(rna)) prepare_rna_ref(rna, ref_clean)
   met_ref = if (!is.null(met)) prepare_met_ref(met, ref_clean)
 
-  runs = expand.grid(dataset = names(datasets), mix = mix_ids, stringsAsFactors = FALSE)
   res = mclapply(seq_len(nrow(runs)), function(r) {
-    ds = runs$dataset[r]; k = runs$mix[r]
-    dataset_id = paste0(ds, k)
-    mix_clean = clean_mix(dataset_id, file.path(data_dir, sprintf("mixes%d_%s_pdac.h5", k, ds)))
+    dataset_id = runs$id[r]
+    mix_clean = clean_mix(dataset_id, runs$mix_file[r])
     path_og = list(mix = mix_clean, ref = ref_clean)
     rna_unit = NULL; met_unit = NULL
     if (!is.null(rna)) {
@@ -210,18 +268,23 @@ run_pipeline = function(p) {
       pred = run_de_unit(p$deconvolution, read_hdf5(ei_file), "")
     }
     if (length(pred) == 0) stop("integration result is empty")
-    scores = score_prediction(pred, file.path(out_dir, paste0("prediction_", dataset_id, ".h5")),
-                              file.path(data_dir, sprintf("groundtruth%d_%s_pdac.h5", k, ds)))
-    data.frame(method = p$method, mix = k, dataset = datasets[[ds]], as.list(scores), check.names = FALSE)
+    # predicted proportions (cell types in rows, samples in columns), as the workflow writes them, and in csv
+    prediction_file = file.path(out_dir, paste0("prediction_", runs$label[r], ".h5"))
+    if (file.exists(prediction_file)) file.remove(prediction_file)
+    write_global_hdf5(prediction_file, list(pred = pred))
+    write.csv(pred, sub("\\.h5$", ".csv", prediction_file))
+    if (is.na(runs$gt_file[r])) return(NULL) # no ground truth: no score
+    scores = score_prediction(prediction_file, runs$gt_file[r])
+    data.frame(method = p$method, mix = runs$mix[r], dataset = runs$dataset[r], as.list(scores), check.names = FALSE)
   }, mc.cores = mc_cores, mc.preschedule = FALSE)
 
   failed = vapply(res, inherits, logical(1), "try-error")
   if (any(failed)) {
-    for (r in which(failed)) message("FAILED: ", runs$dataset[r], " mix ", runs$mix[r], ": ", res[[r]])
+    for (r in which(failed)) message("FAILED: ", runs$label[r], ": ", res[[r]])
     stop(sum(failed), " runs failed")
   }
   scores = do.call(rbind, res)
-  write.csv(scores, file.path(out_dir, "scores.csv"), row.names = FALSE)
+  if (!is.null(scores)) write.csv(scores, file.path(out_dir, paste0("scores", scores_tag, ".csv")), row.names = FALSE)
   scores
 }
 
@@ -233,13 +296,17 @@ all_scores = do.call(rbind, lapply(seq_len(nrow(pipelines)), function(i) {
   cat("=====", pipelines$method[i], "=====\n")
   run_pipeline(pipelines[i, ])
 }))
-write.csv(all_scores, file.path(results_dir, "scores_all.csv"), row.names = FALSE)
+cat("\nPredicted proportions in", file.path(results_dir, "<method>", "prediction_*.csv"), "\n")
+if (!is.null(all_scores)) {
+  write.csv(all_scores, file.path(results_dir, paste0("scores_all", scores_tag, ".csv")), row.names = FALSE)
+  print(all_scores[, c("method", "dataset", "mix", "score_aggreg")], row.names = FALSE)
+}
 
-# ---- comparison with the scores of the article ----------------------------------------------------------------------
+# ---- comparison with the scores of the article (datasets of the benchmark) -----------------------------------------
 # mixes 1: hadaca3_results.csv.gz (same modules, article names: Scale = SumNorm, RLRpoisson = wRLR);
 # mixes 2: hadaca3_generalist_unseen.csv (the pipelines of figure 6)
 article_dir = "../3_figures_code/00_results"
-if (file.exists(file.path(article_dir, "hadaca3_results.csv.gz"))) {
+if (!user_mode && file.exists(file.path(article_dir, "hadaca3_results.csv.gz"))) {
   module_cols = c("RNA_preprocessing", "RNA_feature_selection", "DNAm_preprocessing", "DNAm_feature_selection",
                   "deconvolution", "RNA_deconvolution", "DNAm_deconvolution")
   to_article = function(d) { for (cl in module_cols) d[[cl]] = sub("^RLRpoisson$", "wRLR", sub("^Scale$", "SumNorm", d[[cl]])); d }
