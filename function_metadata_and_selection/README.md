@@ -1,16 +1,34 @@
-# Functions metadata
+# Setups of the framework
 
+A setup is a folder of yml files that select the datasets and the blocks of each module (`datasets.yml`,
+`preprocessing.yml`, `feature_selection.yml`, `deconvolution.yml`, `early_integration.yml`, `late_integration.yml`,
+`intermediate_integration.yml`). The workflow builds every compatible pipeline from them; choose a setup with
+`--setup_folder` (see [FRAMEWORK.md](../FRAMEWORK.md)).
 
-This folder contains various setups for selecting and describing functions to be included in the Nextflow pipeline.
-Folder contents:
+## Setups to use
 
-    * `CI_functions_selection`: Used for running the pipeline with the resume CI.
-    * `limited_EI`: Created to test with a subset of the full dataset, generating all combinations. All selections (except dataset.yml) are symbolic links from the `template_complete_run` folder.
-    * `setup`: Contains several setups used for benchmarking Snakemake vs. Python, or for benchmarking specific functions.
-    * `Local_test_setup`: A small subset of function selections used for the Full CI and local pipeline testing.
+| setup | what it is for |
+|---|---|
+| `template_paper_selection/` | the pipelines of the article: 18,774 pipelines on the mixes 1 of the 9 datasets ([FRAMEWORK.md](../FRAMEWORK.md#re-run-the-pipelines-of-the-article)) |
+| `Local_test_setup/` | the demo: 64 pipelines on 4 datasets, about 4 min ([FRAMEWORK.md](../FRAMEWORK.md#demo)); also run by the nightly CI (`CI_full.yml`) |
+| `CI_functions_selection/` | the default setup of the workflow, run by the CI at each push (`CI_partial.yml`) |
 
+## Setups kept for the record
 
-## Benchamark to test snakemake vs nextflow 
+These setups were used during the development of the framework. They are not needed to reproduce the article or to
+run the demo, and they may refer to blocks or options that are no longer maintained.
+
+| setup | what it was for |
+|---|---|
+| `template_complete_run/` | all the blocks of the framework, including those not analysed in the article |
+| `limited_EI/` | early integration on subsets of the datasets (the selections are links to `template_complete_run/`) |
+| `only_EMFA/` | a run on the dataset SDE5 (EMFA) only |
+| `only_ei_OT/` | the early integration `OT` (uniPort) on the 9 datasets |
+| `setup/` | setups of increasing size, used to compare Snakemake and Nextflow (below) |
+| `benchmark.py`, `analysis.Rmd` | the comparison of Snakemake and Nextflow (below) |
+
+## Comparison of Snakemake and Nextflow (historical)
+
 /!\ Change branch to `smk_nf_used_for_benchmark`
 
 ```
@@ -19,7 +37,7 @@ conda activate hadaca3framework_env
 python benchmark.py
 ```
 
-## Run the analysis: 
+### Run the analysis
 
 ```
 cd function_metadata_and_selection
@@ -27,9 +45,9 @@ conda activate hadaca3framework_env
 Rscript -e "rmarkdown::render('analysis.Rmd')"
 ```
 
-## setup details : 
+### Details of the setups
 
-### setup1 
+#### setup1 
 ```
 job                             count
 ----------------------------  -------
@@ -46,7 +64,7 @@ total                              25
 ```
 
 
-### setup2 
+#### setup2 
 ```
 job                             count
 ----------------------------  -------
@@ -62,7 +80,7 @@ scoring                             8
 total                              42
 ```
 
-### setup3
+#### setup3
 ```
 job                             count
 ----------------------------  -------
@@ -79,7 +97,7 @@ total                              76
 
 ```
 
-### setup4 
+#### setup4 
 ```
 job                             count
 ----------------------------  -------
@@ -96,7 +114,7 @@ total                             354
 
 ```
 
-### setup5 
+#### setup5 
 
 ```
 job                             count
@@ -114,7 +132,7 @@ total                             866
 
 ```
 
-### setup6
+#### setup6
 ```
 job                             count
 ----------------------------  -------
@@ -132,7 +150,7 @@ total                            1122
 
 
 
-### setup7
+#### setup7
 (4min45 dag creation dry run )
 ```
 job                             count
@@ -150,7 +168,7 @@ total                            9451
 ```
 
 
-### setup8
+#### setup8
 (13min dag creation dry run)
 ```
 job                             count
@@ -167,7 +185,7 @@ scoring                         10368
 total                           21098
 ```
 
-### setup9
+#### setup9
 (43min dag creation)
 ```
 job                             count
@@ -205,7 +223,7 @@ scoring                         62208
 total                          124778
 ```
 
-## setup 11 (not benchmarked)
+#### setup 11 (not benchmarked)
 Only one li fonction ! 
 
 ```
@@ -223,7 +241,7 @@ scoring                         10368
 total                           21098
 ```
 
-## setup all_any 
+#### setup all_any 
 nb de fonction : 
 datasets 2 
 pp : 3

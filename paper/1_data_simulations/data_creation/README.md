@@ -1,8 +1,6 @@
 # data_creation
 
-This folder contains all R scripts used to generate the **reference profiles** and **benchmark datasets** described in the HADACA3 study. It is part of the `00_paper_reproducibility` directory.
-
-> ⚠️ **This paper is currently under anonymous review. Citation and repository links will be made available upon completion of the review process.**
+This folder contains all R scripts used to generate the **reference profiles** and **benchmark datasets** described in the HADACA3 study. It is part of the `paper/1_data_simulations` directory.
 
 
 ---
@@ -60,4 +58,4 @@ Each script produces two splits of 30 samples each (train and test), stored in H
 ## Notes
 
 - All simulation parameters are documented within each script.
-- The datasets are also available on Zenodo (DOI available after review).
+- The datasets are also available on Zenodo: [10.5281/zenodo.19677978](https://doi.org/10.5281/zenodo.19677978).

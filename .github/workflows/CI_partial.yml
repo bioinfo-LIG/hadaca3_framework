@@ -25,37 +25,17 @@ jobs:
       - name: Set PAT
         run: echo "GITHUB_PAT=${{ secrets.PAT_CI }}" >> $GITHUB_ENV
     
-      - name: Execute commands from README
+      - name: Update the repository and create the conda environment (environment.yml)
         run: |
-          # echo ${{ github.workspace }}
           cd ${{ env.REPO_DIR }}
-          source "${{ env.CONDA }}"
           git fetch --all
-
-          # Sys.setenv(GITHUB_PAT = "${{ secrets.PAT_CI }}")
           git reset --hard ${{ github.sha }}
-            awk '/```{Automatic CI-conda}/{f=1; next} f && /```/{f=0; exit} f' README.md | while read -r line; do
-            [[ "$line" =~ ^# ]] && continue
-            [ -z "$line" ] || [[ "$line" =~ conda\ create ]] && continue
-            echo "$line"
-            eval "$line"
-          done
+          bash .github/scripts/setup_env.sh "${{ env.CONDA }}" "${{ env.CONDA_ENV_NAME }}"
 
-      - name: download data
+      - name: Download the data (Zenodo)
         run: |
           cd ${{ env.REPO_DIR }}
-          mkdir -p data
-          cd data
-          awk '/```{Automatic CI-data}/{f=1; next} f && /```/{f=0; exit} f && /wget/' ../README.md | while read -r line; do
-            echo "$line"
-            filename=$(basename "$line")
-            if [ ! -f "$filename" ]; then
-              echo "Downloading $filename..."
-              eval "$line"
-            else
-              echo "Skipping $filename (already exists)"
-            fi
-          done
+          bash .github/scripts/download_data.sh data
 
       - name: Run pipeline
         # continue-on-error: true  This will not show an error if the pipeline fail  !
@@ -87,26 +67,34 @@ jobs:
           done
 
           # Wait for nextflow to finish to capture the final exit status
-          wait $PIPELINE_PID
-          EXIT_CODE=$?
+          # (the step runs with bash -e: keep the exit code instead of stopping here)
+          wait $PIPELINE_PID && EXIT_CODE=0 || EXIT_CODE=$?
 
           echo "Nextflow pipeline finished with exit code $EXIT_CODE"
           
-          mkdir -p ${{ github.workspace }}/public
-          cp 07_prep_metaanalysis.html ${{ github.workspace }}/public/prep_metaanalysis.html
-          cp -R 07_prep_metaanalysis_files   ${{ github.workspace }}/public/07_prep_metaanalysis_files
-          cp 08_metaanalysis.html ${{ github.workspace }}/public/metaanalysis.html
-          cp -R 08_metaanalysis_files ${{ github.workspace }}/public/08_metaanalysis_files
-          LATEST_REPORT=$(ls -t report-* | head -n 1)
-          cp $LATEST_REPORT ${{ github.workspace }}/public/nextflow-report.html
-          cp index.html ${{ github.workspace }}/public/
-          
-          
-          LATEST_LI=$(ls -t results_li* | head -n 1)
-          LATEST_EI=$(ls -t results_ei* | head -n 1)
-          
-          cp $LATEST_LI ${{ github.workspace }}/public/results_li.csv.gz
-          cp $LATEST_EI ${{ github.workspace }}/public/results_ei.csv.gz
+          # Web page of the CI results (GitHub Pages): fill in the status of this run
+          PUBLIC=${{ github.workspace }}/public
+          mkdir -p $PUBLIC
+          if [ "$EXIT_CODE" -eq 0 ]; then STATUS=success; else STATUS=failure; fi
+          sed -e "s|__STATUS_CLASS__|$STATUS|" \
+              -e "s|__STATUS__|$([ $STATUS = success ] && echo Passed || echo Failed)|" \
+              -e "s|__DATE__|$(date -u '+%Y-%m-%d %H:%M UTC')|" \
+              -e "s|__COMMIT_SHORT__|$(echo ${{ github.sha }} | cut -c1-7)|" \
+              -e "s|__COMMIT__|${{ github.sha }}|" \
+              -e "s|__RUN_URL__|${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|" \
+              .github/pages/index.html > $PUBLIC/index.html
+
+          # Reports and result tables (a failed run may not have produced all of them)
+          cp 07_prep_metaanalysis.html $PUBLIC/prep_metaanalysis.html || true
+          cp -R 07_prep_metaanalysis_files $PUBLIC/07_prep_metaanalysis_files || true
+          cp 08_metaanalysis.html $PUBLIC/metaanalysis.html || true
+          cp -R 08_metaanalysis_files $PUBLIC/08_metaanalysis_files || true
+          LATEST_REPORT=$(ls -t report-* 2>/dev/null | head -n 1)
+          [ -n "$LATEST_REPORT" ] && cp $LATEST_REPORT $PUBLIC/nextflow-report.html
+          LATEST_LI=$(ls -t results_li* 2>/dev/null | head -n 1)
+          LATEST_EI=$(ls -t results_ei* 2>/dev/null | head -n 1)
+          [ -n "$LATEST_LI" ] && cp $LATEST_LI $PUBLIC/results_li.csv.gz
+          [ -n "$LATEST_EI" ] && cp $LATEST_EI $PUBLIC/results_ei.csv.gz
 
           exit $EXIT_CODE
 

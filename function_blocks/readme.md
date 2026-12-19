@@ -92,10 +92,8 @@ Performs deconvolution **independently per modality**, then combines predictions
 
 ## Resources
 
-⚠️ This paper is currently under anonymous review. All links to external resources (competition platform, code repository, datasets, and paper) will be made available upon completion of the review process.
-
 - 🔗 **Competition platform:** [Codabench](https://www.codabench.org/competitions/4714/)
-- 🔗 **Pipeline (Nextflow):** Github URL
-- 🔗 **Datasets:** Zenodo URL + NCBI GEO URL
-- 📄 **Paper:** *On the Promises and Limits of Multimodal Integration for Deconvolution: The HADACA3 Benchmark*
+- 🔗 **Pipeline (Nextflow):** [github.com/bioinfo-LIG/hadaca3_framework](https://github.com/bioinfo-LIG/hadaca3_framework)
+- 🔗 **Datasets:** Zenodo record [10.5281/zenodo.19677978](https://doi.org/10.5281/zenodo.19677978)
+- 📄 **Paper:** *On the Promises and Limits of Multimodal Integration for Deconvolution: The HADACA3 Benchmark* ([arXiv](https://doi.org/10.48550/arXiv.2606.05980))
 

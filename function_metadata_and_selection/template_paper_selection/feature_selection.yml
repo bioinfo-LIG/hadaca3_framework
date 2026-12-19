@@ -51,10 +51,11 @@ Toastbulknbfs : #must be a unique ID without _
   omic: [mixRNA,RNA]
 
 
-Toastnbfs :  #must be a unique ID without _
-  path: function_blocks/feature_selection/TOAST_nbfs.R
-  short_name: TNBM
-  omic: [mixMET,MET]
+# not in the article (excluded from the analysed pipelines)
+# Toastnbfs :  #must be a unique ID without _
+#   path: function_blocks/feature_selection/TOAST_nbfs.R
+#   short_name: TNBM
+#   omic: [mixMET,MET]
 
 Toastpercent :  #must be a unique ID without _
  path: function_blocks/feature_selection/TOAST_percent.R

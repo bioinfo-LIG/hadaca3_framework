@@ -16,7 +16,7 @@ on your own data or add a method, see [../FRAMEWORK.md](../FRAMEWORK.md).
 | step | where |
 |---|---|
 | 1. Simulate the in silico datasets (SBN5, SDN5, SDN4, SDN6, SDE5, SDEL, SDC5) | [1_data_simulations/](1_data_simulations/) |
-| 2. Run all the pipelines with the framework | [../FRAMEWORK.md](../FRAMEWORK.md), setup `function_metadata_and_selection/template_paper_selection/` [to check] |
+| 2. Run all the pipelines with the framework | [../FRAMEWORK.md](../FRAMEWORK.md#re-run-the-pipelines-of-the-article), setup `function_metadata_and_selection/template_paper_selection/` |
 | 3. Processed results, source data for figure scripts of the article (`.csv`) | Zenodo record [10.5281](https://doi.org/10.5281/zenodo.19677978) |
 | 4. Scripts of Figures 3–6 and Supplementary Figures 3–11 | [3_figures_code/scripts/](3_figures_code/scripts/) |
 

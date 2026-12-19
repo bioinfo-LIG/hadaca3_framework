@@ -41,16 +41,9 @@ jobs:
       - name: Set PAT
         run: echo "GITHUB_PAT=${{ secrets.PAT_CI }}" >> $GITHUB_ENV
         
-      - name: Execute commands from README
-        run: |
-          source "${{ env.CONDA }}"
-            awk '/```{Automatic CI-conda}/{f=1; next} f && /```/{f=0; exit} f' README.md | while read -r line; do
-            [[ "$line" =~ ^# ]] && continue
-            [ -z "$line" ] || [[ "$line" =~ conda\ create ]] && continue
-            echo "$line"
-            eval "$line"
-          done
-      
+      - name: Create the conda environment (environment.yml)
+        run: bash .github/scripts/setup_env.sh "${{ env.CONDA }}" "${{ env.CONDA_ENV_NAME }}"
+
       - name: Link data
         run: |
           mkdir data

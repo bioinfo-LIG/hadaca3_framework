@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HADACA3 framework – CI results</title>
+  <style>
+    :root {
+      --ink: #1d2330; --muted: #5b6475; --line: #e3e6ec; --bg: #f6f7f9; --card: #ffffff;
+      --accent: #2f5d8a; --ok: #1f7a4d; --ok-bg: #e5f4ec; --ko: #a33a2b; --ko-bg: #fbe9e6;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+    main { max-width: 920px; margin: 0 auto; padding: 40px 20px 64px; }
+    h1 { font-size: 1.9rem; margin: 0 0 6px; }
+    h2 { font-size: 1.25rem; margin: 40px 0 12px; }
+    p { margin: 0 0 12px; }
+    a { color: var(--accent); }
+    code { font: 0.9em ui-monospace, SFMono-Regular, Menlo, monospace; background: #eef0f4; padding: 1px 5px; border-radius: 4px; }
+    pre { background: #eef0f4; padding: 12px 14px; border-radius: 8px; overflow-x: auto; font-size: 0.88rem; }
+    .lead { color: var(--muted); font-size: 1.05rem; }
+    .status { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-top: 24px; }
+    .status div { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+    .status .label { display: block; color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .status .value { font-weight: 600; word-break: break-all; }
+    .badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-weight: 600; }
+    .badge.success { color: var(--ok); background: var(--ok-bg); }
+    .badge.failure { color: var(--ko); background: var(--ko-bg); }
+    .note { background: #fff8e6; border: 1px solid #f0dca8; border-radius: 10px; padding: 12px 16px; margin-top: 20px; }
+    .cards { display: grid; gap: 12px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+    .card h3 { margin: 0 0 6px; font-size: 1.05rem; }
+    .card h3 a { text-decoration: none; }
+    .card h3 a:hover { text-decoration: underline; }
+    .card p { color: var(--muted); margin: 0; }
+    .card .extra { margin-top: 6px; font-size: 0.9rem; }
+    table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+    th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { background: #eef0f4; font-size: 0.85rem; color: var(--muted); }
+    tr:last-child td { border-bottom: none; }
+    ul.links { padding-left: 20px; }
+    footer { margin-top: 48px; color: var(--muted); font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+<main>
+
+  <h1>HADACA3 framework – CI results</h1>
+  <p class="lead">Reports and result tables of the last run of the continuous integration (CI) of the
+    <a href="https://github.com/bioinfo-LIG/hadaca3_framework">HADACA3 framework</a>, a Nextflow workflow that
+    runs and scores multi-omic (RNA and DNA methylation) deconvolution pipelines.</p>
+
+  <!-- The values between double underscores are filled in by .github/workflows/CI_partial.yml -->
+  <div class="status">
+    <div><span class="label">Status</span><span class="value"><span class="badge __STATUS_CLASS__">__STATUS__</span></span></div>
+    <div><span class="label">Finished</span><span class="value">__DATE__</span></div>
+    <div><span class="label">Commit</span><span class="value"><a href="https://github.com/bioinfo-LIG/hadaca3_framework/commit/__COMMIT__">__COMMIT_SHORT__</a></span></div>
+    <div><span class="label">Run log</span><span class="value"><a href="__RUN_URL__">GitHub Actions run</a></span></div>
+  </div>
+
+  <div class="note">
+    <strong>These are not the results of the article.</strong> The CI runs a small selection of blocks to check
+    that the framework works after each change. The results of the article are archived on Zenodo
+    (<a href="https://doi.org/10.5281/zenodo.19677978">10.5281/zenodo.19677978</a>, file
+    <code>hadaca3_results.csv.gz</code>). If the run failed, some files below may be missing or come from an
+    earlier run.
+  </div>
+
+  <h2>Reports and tables</h2>
+  <div class="cards">
+    <div class="card">
+      <h3><a href="prep_metaanalysis.html">Preparation of the meta-analysis</a></h3>
+      <p>Gathers the scores of every pipeline into the two result tables, and summarises the aggregated score and
+        each of the 12 metrics per block (pre-processing, feature selection, deconvolution, integration).</p>
+      <p class="extra">Rendered from <code>wrapper/07_prep_metaanalysis.Rmd</code>.</p>
+    </div>
+    <div class="card">
+      <h3><a href="metaanalysis.html">Meta-analysis</a></h3>
+      <p>Ranks the pipelines by median aggregated score (top 10 overall and per module), shows the correlations
+        between the metrics, and models the effect of each module on the score.</p>
+      <p class="extra">Rendered from <code>wrapper/08_metaanalysis.Rmd</code>.</p>
+    </div>
+    <div class="card">
+      <h3><a href="nextflow-report.html">Nextflow execution report</a></h3>
+      <p>Technical report of the run: duration, CPU and memory used by each step, and the tasks that failed.
+        Useful to find a block that breaks or that is too slow.</p>
+    </div>
+    <div class="card">
+      <h3><a href="results_li.csv.gz">results_li.csv.gz</a> &nbsp;·&nbsp; <a href="results_ei.csv.gz">results_ei.csv.gz</a></h3>
+      <p>The result tables of the late integration (<code>li</code>) and early integration (<code>ei</code>)
+        pipelines: one row per pipeline and dataset, with the block of each module, the 12 metrics (raw and
+        normalised, <code>*_norm</code>) and the aggregated score <code>score_aggreg</code>.</p>
+      <pre>results_li &lt;- read.csv("https://bioinfo-lig.github.io/hadaca3_framework/results_li.csv.gz")</pre>
+    </div>
+  </div>
+
+  <h2>What the CI runs</h2>
+  <p>At each push, the workflow <code>CI_partial.yml</code> creates the conda environment from
+    <code>environment.yml</code>, downloads the datasets from Zenodo, and runs</p>
+  <pre>nextflow run 00_run_pipeline.nf -resume</pre>
+  <p>with the default setup <code>function_metadata_and_selection/CI_functions_selection/</code>: every compatible
+    pipeline built from the blocks below, on the mixes 1 of the 9 datasets. Block names are those of the framework
+    (see the correspondence with the article in
+    <a href="https://github.com/bioinfo-LIG/hadaca3_framework/blob/main/paper/README.md">paper/README.md</a>).</p>
+  <table>
+    <tr><th>module</th><th>blocks</th></tr>
+    <tr><td>datasets</td><td>invitro, invivo, insilicopseudobulk, insilicodirichletEMFA, insilicodirichletCopule,
+      insilicodirichletEMFAImmuneLowProp, insilicodirichletNoDep, insilicodirichletNoDep4CTsource,
+      insilicodirichletNoDep6CTsource</td></tr>
+    <tr><td>pre-processing</td><td>ppID, LogNorm</td></tr>
+    <tr><td>feature selection</td><td>fsID, maxdiscriminant, Toastbulknbfs</td></tr>
+    <tr><td>deconvolution</td><td>nnls, RLR, RLRpoisson</td></tr>
+    <tr><td>early integration</td><td>OT (uniPort)</td></tr>
+    <tr><td>late integration</td><td>TunedJ</td></tr>
+  </table>
+
+  <h2>Useful links</h2>
+  <ul class="links">
+    <li><a href="https://github.com/bioinfo-LIG/hadaca3_framework">Source code</a> and
+      <a href="https://github.com/bioinfo-LIG/hadaca3_framework/blob/main/FRAMEWORK.md">how to run the framework</a>
+      (installation, demo, re-run of the article)</li>
+    <li><a href="https://github.com/bioinfo-LIG/hadaca3_framework/blob/main/function_blocks/readme.md">How to add a method</a>
+      (function blocks)</li>
+    <li><a href="https://github.com/bioinfo-LIG/hadaca3_framework/actions">All the CI runs</a> (GitHub Actions)</li>
+    <li>Datasets and results of the article: <a href="https://doi.org/10.5281/zenodo.19677978">Zenodo</a></li>
+    <li>Article: <a href="https://doi.org/10.48550/arXiv.2606.05980">On the Promises and Limits of Multimodal
+      Integration for Deconvolution: The HADACA3 Benchmark</a> (arXiv)</li>
+  </ul>
+
+  <footer>Page published by the workflow <code>CI_partial.yml</code> of the HADACA3 framework.</footer>
+
+</main>
+</body>
+</html>

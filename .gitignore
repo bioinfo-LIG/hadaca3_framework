@@ -40,3 +40,5 @@ paper/3_figures_code/00_results/
 paper/3_figures_code/scripts/output/
 # outputs of the re-run of the generalist pipelines
 paper/2_scripts_generalist_pipelines/results/
+# web page of the CI results (published by CI_partial.yml)
+!.github/pages/index.html
